@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pathum Shehara Madushan — Generative Models &amp; Inverse Problems</title>
+<meta name="description" content="Pathum Shehara Madushan is a PhD student in Electrical and Computer Engineering at the University of Maryland, working on generative models for inverse problems in computational imaging.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F8F6F0;
+    --bg-alt:#F1ECE0;
+    --bg-card:#FFFFFF;
+    --ink:#1C1B17;
+    --ink-soft:#5E594E;
+    --ink-faint:#938C7B;
+    --line:rgba(28,27,23,0.11);
+    --line-strong:rgba(28,27,23,0.22);
+    --accent:#2C5F63;
+    --accent-soft:rgba(44,95,99,0.08);
+    --accent-2:#A8672A;
+    --accent-2-soft:rgba(168,103,42,0.10);
+    --font-display:'Newsreader', Georgia, serif;
+    --font-body:'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --maxw:800px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;text-underline-offset:3px;}
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+  h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;margin:0;color:var(--ink);}
+  p{margin:0 0 1em 0;}
+  ul{margin:0;padding:0;list-style:none;}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.13em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 14px 0;
+  }
+
+  /* ---------- NAV ---------- */
+  header.site-nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(248,246,240,0.86);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);margin:0 auto;padding:15px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .nav-mark{
+    font-family:var(--font-display);font-size:16px;font-style:italic;
+    color:var(--ink);
+  }
+  nav.nav-links{display:flex;gap:26px;}
+  nav.nav-links a{
+    font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.03em;
+    color:var(--ink-soft);text-decoration:none;
+  }
+  nav.nav-links a:hover{color:var(--accent);}
+  .nav-toggle{display:none;background:none;border:1px solid var(--line-strong);color:var(--ink);
+    width:36px;height:36px;border-radius:8px;font-family:var(--font-mono);cursor:pointer;}
+
+  @media (max-width:700px){
+    nav.nav-links{
+      position:fixed;inset:56px 0 auto 0;
+      background:var(--bg);
+      border-bottom:1px solid var(--line);
+      flex-direction:column;gap:0;
+      padding:8px 0;
+      transform:translateY(-8px);
+      opacity:0;pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+    }
+    nav.nav-links.open{opacity:1;pointer-events:auto;transform:translateY(0);}
+    nav.nav-links a{padding:14px 28px;border-bottom:1px solid var(--line);}
+    .nav-toggle{display:block;}
+  }
+
+  /* ---------- HERO (centered, photo-led) ---------- */
+  .hero{padding:64px 28px 56px;text-align:center;}
+  .avatar{
+    width:184px;height:184px;border-radius:50%;overflow:hidden;
+    margin:0 auto 26px;
+    border:4px solid var(--bg-card);
+    box-shadow:0 1px 2px rgba(28,27,23,0.06), 0 10px 28px rgba(28,27,23,0.10);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:center 22%;}
+
+  .hero h1{font-size:clamp(2rem,5vw,2.9rem);letter-spacing:-0.01em;margin-bottom:8px;}
+  .hero .formal-name{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;}
+  .hero .email-line{font-family:var(--font-mono);font-size:13.5px;color:var(--ink-soft);margin-bottom:22px;}
+  .hero .email-line a{color:var(--ink-soft);border-bottom:1px solid var(--line-strong);}
+  .hero .email-line a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none;}
+
+  .hero .thesis{
+    font-family:var(--font-display);font-style:italic;font-weight:500;
+    font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.5;color:var(--accent);
+    max-width:560px;margin:0 auto 24px;
+  }
+
+  .social-row{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:22px;}
+  .social-row a{font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.03em;color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent;}
+  .social-row a:hover{color:var(--accent);border-color:var(--accent);}
+
+  .affil{color:var(--ink-soft);font-size:0.98rem;margin-bottom:6px;}
+  .affil a{color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;}
+  .affil a:hover{color:var(--accent);}
+  .affil.sub{color:var(--ink-faint);font-size:0.92rem;margin-bottom:26px;}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-mono);font-size:12px;letter-spacing:0.02em;
+    color:var(--accent-2);
+    background:var(--accent-2-soft);
+    border:1px solid rgba(168,103,42,0.30);
+    padding:7px 14px;border-radius:999px;
+    margin-bottom:26px;
+  }
+  .pill::before{content:"●";font-size:8px;}
+
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  .btn{
+    font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.02em;
+    padding:10px 16px;border-radius:7px;
+    border:1px solid var(--line-strong);
+    color:var(--ink);background:var(--bg-card);
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none;}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  .rule{border:none;border-top:1px solid var(--line-strong);max-width:var(--maxw);margin:0 auto;}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:64px 0;}
+  section.alt{background:var(--bg-alt);}
+  .section-head{margin-bottom:34px;}
+  .section-head h2{font-size:clamp(1.4rem,3.2vw,1.8rem);letter-spacing:-0.01em;}
+  .lede{color:var(--ink-soft);max-width:600px;margin-top:12px;font-size:1rem;}
+
+  .stat-row{display:flex;flex-wrap:wrap;gap:30px;margin-top:30px;padding-top:26px;border-top:1px solid var(--line);}
+  .stat{font-family:var(--font-mono);}
+  .stat .num{color:var(--accent);font-size:1rem;display:block;font-weight:500;}
+  .stat .lbl{color:var(--ink-faint);font-size:11.5px;letter-spacing:0.03em;text-transform:uppercase;}
+
+  .timeline{padding:36px 0 6px;}
+  .timeline li{
+    display:grid;grid-template-columns:90px 1fr;gap:16px;
+    padding:12px 0;border-top:1px solid var(--line);
+    font-size:0.93rem;
+  }
+  .timeline li:last-child{border-bottom:1px solid var(--line);}
+  .timeline time{font-family:var(--font-mono);color:var(--ink-faint);font-size:12px;padding-top:2px;}
+  .timeline .ev a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong);}
+  .timeline .ev a:hover{color:var(--accent);border-color:var(--accent);}
+
+  .research-item{padding:28px 0;border-top:1px solid var(--line);}
+  .research-item:last-of-type{border-bottom:1px solid var(--line);}
+  .tag{
+    display:inline-block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.07em;
+    text-transform:uppercase;padding:4px 9px;border-radius:5px;
+  }
+  .tag.current{background:var(--accent-2-soft);color:var(--accent-2);border:1px solid rgba(168,103,42,0.30);}
+  .tag.neutral{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(44,95,99,0.22);}
+  .research-item h3{font-size:1.15rem;margin-top:10px;font-weight:600;}
+  .research-item p{color:var(--ink-soft);margin-top:8px;max-width:640px;}
+  .research-item .rlink{font-family:var(--font-mono);font-size:12px;}
+
+  .research-close{
+    margin-top:34px;padding-top:28px;border-top:1px solid var(--line);
+    color:var(--ink-soft);font-size:1rem;max-width:620px;font-family:var(--font-display);font-style:italic;
+  }
+  .research-close strong{color:var(--ink);font-weight:600;}
+
+  .pub{padding:24px 0;border-top:1px solid var(--line);}
+  .pub:last-of-type{border-bottom:1px solid var(--line);}
+  .pub h3{font-size:1.04rem;font-weight:600;line-height:1.4;margin-top:10px;font-family:var(--font-body);}
+  .pub .authors{color:var(--ink-soft);font-size:0.9rem;margin-top:6px;}
+  .pub .authors .me{color:var(--ink);font-weight:600;}
+  .pub .venue{font-family:var(--font-mono);color:var(--ink-faint);font-size:12px;margin-top:4px;}
+  .pub .links{margin-top:8px;}
+  .pub .links a{font-family:var(--font-mono);font-size:12px;}
+  .pub-more{margin-top:8px;color:var(--ink-soft);font-size:0.92rem;}
+
+  .subhead{
+    font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.09em;text-transform:uppercase;
+    color:var(--ink-faint);margin:48px 0 16px 0;
+    padding-bottom:9px;border-bottom:1px solid var(--line-strong);
+  }
+  .subhead:first-of-type{margin-top:0;}
+
+  .entry{padding:16px 0;border-top:1px solid var(--line);}
+  .entry:last-child{border-bottom:1px solid var(--line);}
+  .entry-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;}
+  .entry h4{font-size:0.98rem;font-weight:600;font-family:var(--font-body);}
+  .entry .org{color:var(--ink-soft);font-size:0.9rem;margin-top:2px;}
+  .entry time{font-family:var(--font-mono);color:var(--ink-faint);font-size:11.5px;white-space:nowrap;}
+  .entry ul{margin-top:8px;}
+  .entry li{color:var(--ink-soft);font-size:0.9rem;padding-left:15px;position:relative;margin-top:5px;}
+  .entry li::before{content:"—";position:absolute;left:0;color:var(--ink-faint);}
+
+  .honors li{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:11px 0;border-top:1px solid var(--line);font-size:0.92rem;color:var(--ink-soft);
+  }
+  .honors li:last-child{border-bottom:1px solid var(--line);}
+  .honors li strong{color:var(--ink);font-weight:600;}
+  .honors time{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);white-space:nowrap;}
+
+  .chip-group{margin-top:12px;}
+  .chip-group .glabel{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);letter-spacing:0.03em;margin-bottom:9px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+  .chip{
+    font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);background:var(--bg-card);
+    border:1px solid var(--line-strong);padding:6px 12px;border-radius:6px;
+  }
+
+  .outreach li{
+    padding:11px 0;border-top:1px solid var(--line);font-size:0.92rem;color:var(--ink-soft);
+    display:grid;grid-template-columns:78px 1fr;gap:16px;
+  }
+  .outreach li:last-child{border-bottom:1px solid var(--line);}
+  .outreach time{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);}
+  .outreach strong{color:var(--ink);font-weight:600;}
+
+  .contact-email{
+    font-family:var(--font-display);font-size:clamp(1.4rem,4vw,2.1rem);
+    color:var(--ink);font-weight:600;font-style:italic;
+    display:inline-block;margin:20px 0 28px;
+    border-bottom:1px solid var(--line-strong);padding-bottom:5px;
+  }
+  .contact-email:hover{color:var(--accent);border-color:var(--accent);text-decoration:none;}
+  .contact-links{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:6px;}
+  .contact-links a{font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);}
+  .contact-links a:hover{color:var(--accent);}
+
+  footer{padding:32px 0 56px;border-top:1px solid var(--line);margin-top:16px;}
+  footer .foot-inner{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);
+  }
+
+  @media (max-width:640px){
+    .entry-top{flex-direction:column;align-items:flex-start;}
+    .timeline li{grid-template-columns:70px 1fr;}
+    .outreach li{grid-template-columns:58px 1fr;}
+    section{padding:48px 0;}
+    .avatar{width:150px;height:150px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease, transform .55s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-mark">Pathum Shehara</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="avatar"><img src="profile.jpg" alt="Portrait of Pathum Shehara Madushan" width="184" height="184"></div>
+    <p class="eyebrow">PhD Student · Electrical &amp; Computer Engineering</p>
+    <h1>Pathum Shehara Madushan</h1>
+    <p class="formal-name">Herath Mudiyanselage Pathum Shehara Madushan</p>
+    <p class="email-line"><a href="mailto:shehara@umd.edu">shehara@umd.edu</a></p>
+    <p class="thesis">Generative models for inverse problems in imaging — flow-based, score-based, and energy-based.</p>
+    <div class="social-row">
+      <a href="https://scholar.google.com/citations?user=t6jGQTUAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">Google Scholar</a>
+      <a href="https://github.com/Pathum-Shehara" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/pathum-shehara-6015a9199/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="Pathum_Shehara_Madushan_CV.pdf" target="_blank" rel="noopener">CV</a>
+    </div>
+    <p class="affil">University of Maryland, College Park — advised by <a href="https://ritwikgupta.me/" target="_blank" rel="noopener">Prof. Ritwik Gupta</a></p>
+    <p class="affil sub">Formerly Electrical &amp; Electronic Engineering, University of Peradeniya (First Class Hons.)</p>
+    <div class="pill">Open to internship &amp; research opportunities in generative modeling and computational imaging</div>
+    <div class="cta-row">
+      <a class="btn primary" href="Pathum_Shehara_Madushan_CV.pdf" target="_blank" rel="noopener">Download CV</a>
+      <a class="btn" href="mailto:shehara@umd.edu">Email me</a>
+    </div>
+  </div>
+
+  <hr class="rule">
+
+  <section id="about">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="eyebrow">About</p>
+        <h2>From signal processing to generative models</h2>
+      </div>
+      <p style="max-width:640px;color:var(--ink);font-size:1.01rem;">
+        I'm a PhD student in Electrical and Computer Engineering at the University of Maryland, College Park, advised by Prof. Ritwik Gupta. My work sits at the intersection of generative modeling and inverse problems — using what flow-based, score-based, and energy-based models learn about data to reconstruct physically meaningful signals and images from measurements that are noisy, incomplete, or indirect.
+      </p>
+      <p class="lede" style="max-width:640px;">
+        Before UMD, I studied Electrical and Electronic Engineering at the University of Peradeniya, Sri Lanka (First Class Honours), where I worked on multispectral imaging for food-quality monitoring and on structural regularization for diffusion models, and taught signal processing, machine learning, and applied mathematics as a teaching assistant.
+      </p>
+      <div class="stat-row">
+        <div class="stat"><span class="num">2025 →</span><span class="lbl">PhD, UMD ECE</span></div>
+        <div class="stat"><span class="num">3.75 / 4.00</span><span class="lbl">BSc GPA, Peradeniya</span></div>
+        <div class="stat"><span class="num">2</span><span class="lbl">Papers published</span></div>
+        <div class="stat"><span class="num">1</span><span class="lbl">Under review</span></div>
+      </div>
+      <div class="timeline">
+        <ul>
+          <li><time>2025</time><span class="ev">Started PhD in Electrical &amp; Computer Engineering at the University of Maryland, College Park.</span></li>
+          <li><time>2024</time><span class="ev"><a href="https://arxiv.org/abs/2403.16790" target="_blank" rel="noopener">I‑Diff</a> — isotropy-regularized diffusion models — posted to arXiv, now under review at IEEE TAI.</span></li>
+          <li><time>2024</time><span class="ev">First-author paper published in the <a href="https://doi.org/10.1016/j.jafr.2024.101401" target="_blank" rel="noopener">Journal of Agriculture and Food Research</a> (Q1, IF 4.8).</span></li>
+          <li><time>2024</time><span class="ev">Co-authored paper presented at <a href="https://doi.org/10.1109/CIEC59440.2024.10468216" target="_blank" rel="noopener">IEEE CIEC 2024</a>, Kolkata, India.</span></li>
+          <li><time>2024</time><span class="ev">Undergraduate research presented to SLAAS, shortlisted for the Manamperi Award in Engineering.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="research" class="alt">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="eyebrow">Research</p>
+        <h2>Turning measurements into meaning</h2>
+        <p class="lede">Three threads, grounded in the same idea: structure in data is something a model can be taught to respect, not just approximate.</p>
+      </div>
+
+      <div class="research-item">
+        <span class="tag current">Current</span>
+        <h3>Generative models for inverse problems</h3>
+        <p>Combining flow-based and score-based generative models with energy-based formulations to solve ill-posed inverse problems in imaging. This work is still in progress and unpublished, so I'm keeping the details high-level for now — more to come as results mature.</p>
+      </div>
+
+      <div class="research-item">
+        <span class="tag neutral">Preprint · 2024</span>
+        <h3>Structural regularization for diffusion models</h3>
+        <p>The standard DDPM objective doesn't guarantee isotropic structure in the noise it learns to remove. I‑Diff adds a learnable isotropy constraint to the objective, improving Density by 10% and Precision by 37% on CIFAR‑100 for unconditional image generation. Under review, <em>IEEE Transactions on Artificial Intelligence</em>.</p>
+        <p style="margin-top:8px;"><a class="rlink" href="https://arxiv.org/abs/2403.16790" target="_blank" rel="noopener">arXiv:2403.16790 →</a></p>
+      </div>
+
+      <div class="research-item">
+        <span class="tag neutral">Journal · 2024</span>
+        <h3>Multispectral imaging for condition monitoring</h3>
+        <p>A multi-stage signal processing pipeline that estimates aflatoxin contamination in food from 13-band multispectral reflectance data (UV to near-infrared), using a Bhattacharyya-distance mapping between spectral measurements and contamination level. Published in the <em>Journal of Agriculture and Food Research</em> (Q1, IF 4.8).</p>
+        <p style="margin-top:8px;"><a class="rlink" href="https://doi.org/10.1016/j.jafr.2024.101401" target="_blank" rel="noopener">doi.org/10.1016/j.jafr.2024.101401 →</a></p>
+      </div>
+
+      <p class="research-close">Longer term, I want to point these tools at bigger sensors and harder measurements — <strong>turning raw telescope, satellite, or lab data into images and signals people can actually read and trust.</strong></p>
+    </div>
+  </section>
+
+  <section id="publications">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="eyebrow">Publications</p>
+        <h2>Papers</h2>
+      </div>
+
+      <div class="pub">
+        <span class="tag neutral">Journal · 2024</span>
+        <h3>Aflatoxin Contamination Level Estimation in Food Using Reflectance Multispectral Imaging-Based System</h3>
+        <p class="authors"><span class="me">H.M.P.S. Madushan</span>, H.L.P. Malshan, K.K. Abewickrama, H.M.V.R. Herath, R. Godaliyadda, M.P.B. Ekanayake, A.D.S.N.P. Athukorala, M.D.H.M. Kumari, D. Udayanga</p>
+        <p class="venue">Journal of Agriculture and Food Research, vol. 18, 2024, art. 101401 — Q1, Impact Factor 4.8, open access</p>
+        <p class="links"><a href="https://doi.org/10.1016/j.jafr.2024.101401" target="_blank" rel="noopener">Paper (DOI) →</a></p>
+      </div>
+
+      <div class="pub">
+        <span class="tag neutral">Conference · 2024</span>
+        <h3>Reflectance Multispectral Imaging for Fungal Growth Level Estimation</h3>
+        <p class="authors">D. Udayanga, M.D.H.M. Kumari, A.D.S.N.P. Athukorala, R. Godaliyadda, H.M.V.R. Herath, P. Ekanayake, <span class="me">H.M.P.S. Madushan</span>, K.K. Abewickrama</p>
+        <p class="venue">IEEE 3rd International Conference on Control, Instrumentation, Energy &amp; Communication (CIEC), Kolkata, India, 2024, pp. 289–294</p>
+        <p class="links"><a href="https://doi.org/10.1109/CIEC59440.2024.10468216" target="_blank" rel="noopener">Paper (DOI) →</a></p>
+      </div>
+
+      <div class="pub">
+        <span class="tag current">Preprint · Under review</span>
+        <h3>I-Diff: Structural Regularization for High-Fidelity Diffusion Models</h3>
+        <p class="authors">S. Perera, D. Fernando, H.L.P. Malshan, <span class="me">H.M.P.S. Madushan</span>, R. Godaliyadda, M.P.B. Ekanayake, D. Jayasundara, R. Ragel</p>
+        <p class="venue">Under review, IEEE Transactions on Artificial Intelligence</p>
+        <p class="links"><a href="https://arxiv.org/abs/2403.16790" target="_blank" rel="noopener">arXiv:2403.16790 →</a></p>
+      </div>
+
+      <p class="pub-more">Full and most current list on <a href="https://scholar.google.com/citations?user=t6jGQTUAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">Google Scholar</a>.</p>
+    </div>
+  </section>
+
+  <section id="background" class="alt">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="eyebrow">Background</p>
+        <h2>Experience &amp; education</h2>
+      </div>
+
+      <p class="subhead">Experience</p>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>Graduate Teaching Assistant</h4><p class="org">Dept. of Electrical &amp; Computer Engineering, University of Maryland</p></div>
+          <time>Aug 2025 — Present</time>
+        </div>
+        <ul><li>GTA for ENEE290: Introduction to Differential Equations and Linear Algebra for Engineers.</li></ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>Teaching Assistant</h4><p class="org">Dept. of Engineering Mathematics, University of Peradeniya</p></div>
+          <time>Aug 2024 — Aug 2025</time>
+        </div>
+        <ul><li>Instructor for Calculus, ODEs, Optimization, Computational Methods, and Linear Algebra.</li></ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>Teaching Assistant</h4><p class="org">Dept. of Electrical &amp; Electronic Engineering, University of Peradeniya</p></div>
+          <time>Jan 2024 — Aug 2024</time>
+        </div>
+        <ul><li>Instructor for Signals &amp; Systems, Digital Signal Processing, Advanced Signal Processing, Nonlinear &amp; Multivariable Systems, and Machine Learning.</li></ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>Network Solutions Architect &amp; Engineer — Intern</h4><p class="org">Hayleys Fentons, Colombo</p></div>
+          <time>Dec 2021 — May 2022</time>
+        </div>
+        <ul><li>Designed network topologies and configured switches, routers, and firewalls across Cisco, Aruba, Fortinet, and Palo Alto platforms.</li></ul>
+      </div>
+
+      <p class="subhead">Education</p>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>PhD, Electrical &amp; Computer Engineering</h4><p class="org">University of Maryland, College Park — advised by Prof. Ritwik Gupta</p></div>
+          <time>2025 — Present</time>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <div><h4>BSc Eng., Electrical &amp; Electronic Engineering — First Class Honours</h4><p class="org">University of Peradeniya, Sri Lanka (Washington Accord accredited via IESL)</p></div>
+          <time>2018 — 2023</time>
+        </div>
+        <ul><li>GPA 3.75 / 4.00.</li></ul>
+      </div>
+
+      <p class="subhead">Honors &amp; Awards</p>
+      <ul class="honors">
+        <li><span><strong>Manamperi Award (Engineering)</strong> — outstanding undergraduate research, SLAAS</span><time>2024</time></li>
+        <li><span><strong>Eng. E.W. Karunarathne Award</strong> — best undergraduate EE project, IESL</span><time>2022/23</time></li>
+        <li><span><strong>2nd Place</strong>, Undergraduate Thesis Project Competition, IEEE SPS Sri Lanka</span><time>2023</time></li>
+        <li><span><strong>Top 3 project</strong>, Dept. of Electrical &amp; Electronic Engineering, Peradeniya</span><time>2023/24</time></li>
+        <li><span><strong>IEEEXtreme 17.0</strong> — worldwide programming competition, team EnigmaX</span><time>2023</time></li>
+      </ul>
+
+      <p class="subhead">Skills</p>
+      <div class="chip-group">
+        <p class="glabel">Programming</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">MATLAB</span><span class="chip">C</span><span class="chip">Java</span></div>
+        <p class="glabel">Machine Learning</p>
+        <div class="chips"><span class="chip">PyTorch</span><span class="chip">Scikit-learn</span><span class="chip">Keras</span></div>
+        <p class="glabel">Math &amp; Statistics</p>
+        <div class="chips"><span class="chip">R</span><span class="chip">MATLAB</span><span class="chip">Signal Processing</span><span class="chip">Bayesian Methods</span></div>
+      </div>
+
+      <p class="subhead">Outreach</p>
+      <ul class="outreach">
+        <li><time>Oct 2024</time><span><strong>"A Journey into AI"</strong> workshop, MARC/UOP at Visakha Vidyalaya — 400 students.</span></li>
+        <li><time>Aug 2024</time><span><strong>"Frontiers in AI"</strong>, iPURSE 2024 symposium, University of Peradeniya — 500+ students.</span></li>
+        <li><time>Oct 2023</time><span>Presented undergraduate research at the Techno 2023 Exhibition, BMICH.</span></li>
+        <li><time>2019</time><span>Volunteer teacher, Arunella Seminar Series.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap reveal">
+      <p class="eyebrow">Contact</p>
+      <h2>Let's talk</h2>
+      <p class="lede">Best reached by email — happy to talk about generative modeling, inverse problems, or opportunities in computational imaging.</p>
+      <a class="contact-email" href="mailto:shehara@umd.edu">shehara@umd.edu</a>
+      <div class="contact-links">
+        <a href="https://scholar.google.com/citations?user=t6jGQTUAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/Pathum-Shehara" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/pathum-shehara-6015a9199/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="Pathum_Shehara_Madushan_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>© <span id="year"></span> Pathum Shehara Madushan</span>
+      <span>College Park, Maryland</span>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  toggle.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); });
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealEls = document.querySelectorAll('.reveal');
+  if(reduceMotion || !('IntersectionObserver' in window)){
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
